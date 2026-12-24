@@ -59,9 +59,3 @@ def lt4_dump_data(source_data_path, work_dir):
         l0, lN = 1, height
         p0, pN = 1, width
         lt4_to_res(res_file, l0, lN, p0, pN)
-
-if __name__ == "__main__":
-    # 测试路径
-    test_tiff = "/data/test/junjun/teresa_test_data/teresa_doris/lt4/first_priority/JZ1_MYC_STRIP1_013549_E113.3_N39.8_20260306_SLC_HH_L10000068072/JZ1_MYC_STRIP1_013549_E113.3_N39.8_20260306_SLC_HH_L10000068072.tiff"
-    work_directory = "./"  # 设定当前目录为工作目录
-    lt4_dump_data(test_tiff, work_directory)

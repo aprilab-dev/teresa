@@ -1,0 +1,124 @@
+{
+    "processor": "doris",
+    "workflow": "interferometry",
+    "pair_grid": "common",
+    "doris_path": "/path/to/doris/Core",
+    "stack_parameters": {
+        "work_dir": "/path/to/project",
+        "masterDate": "20250804"
+    },
+    "pair_selection": {
+        "max_temporal_baseline_days": 60.0,
+        "max_perp_baseline_m": 300.0,
+        "dumpbaseline_azi": 15,
+        "dumpbaseline_range": 10
+    },
+    "interfero": {
+        "INT_OUT_CINT": "interfero.raw",
+        "INT_MULTILOOK": "1 1"
+    },
+    "comprefpha": {
+        "FE_METHOD": "porbits",
+        "FE_DEGREE": 5,
+        "FE_NPOINTS": 501
+    },
+    "subtrrefpha": {
+        "SRP_METHOD": "polynomial",
+        "SRP_MULTILOOK": "8 8",
+        "SRP_DUMPREFPHA": "",
+        "SRP_OUT_REFPHA": "./refpha.raw"
+    },
+    "teresa_terrain": {
+        "enabled": true
+    },
+    "comprefdem": {
+        "CRD_IN_DEM": "/path/to/project/dem/srtm1_egm96_orthometric.dem",
+        "CRD_IN_FORMAT": "r4",
+        "CRD_IN_SIZE": "7201 7201",
+        "CRD_IN_DELTA": "0.000277777777778 0.000277777777778",
+        "CRD_IN_UL": "32.0 106.0",
+        "CRD_IN_NODATA": -32768,
+        "CRD_OUT_DEM_LP": "dem_radar.raw"
+    },
+    "subtrrefdem": {
+        "SRD_OUT_CINT": "cint.minrefdem.raw",
+        "SRD_OFFSET": "0 0"
+    },
+    "dem": {
+        "CRD_IN_DEM": "/path/to/project/dem/srtm1_egm96_orthometric.dem",
+        "CRD_IN_FORMAT": "r4",
+        "CRD_IN_SIZE": "7201 7201",
+        "CRD_IN_DELTA": "0.000277777777778 0.000277777777778",
+        "CRD_IN_UL": "32.0 106.0",
+        "CRD_IN_NODATA": -32768,
+        "CRD_OUT_FILE": "/dev/null",
+        "CRD_OUT_DEM_LP": "dem_radar.raw"
+    },
+    "postprocess": {
+        "enabled": true
+    },
+    "coherence": {
+        "enabled": true,
+        "COH_METHOD": "REFPHASE_ONLY",
+        "COH_OUT_COH": "coherence.raw",
+        "COH_MULTILOOK": "8 8",
+        "COH_WINSIZE": "5 5"
+    },
+    "large_look": {
+        "enabled": true,
+        "looks": [
+            200,
+            200
+        ],
+        "stride": [
+            50,
+            50
+        ],
+        "min_valid_pixels": 32,
+        "min_valid_fraction": 0.1,
+        "min_window_concentration": 0.25,
+        "fill_neighbors": 16,
+        "coherence_threshold": 0.3,
+        "blend_low": 0.2,
+        "blend_high": 0.55
+    },
+    "filtphase": {
+        "enabled": true,
+        "PF_METHOD": "goldstein",
+        "PF_OUT_FILE": "filtered_interferogram.raw",
+        "PF_ALPHA": 0.5,
+        "PF_BLOCKSIZE": 32,
+        "PF_OVERLAP": 4,
+        "PF_KERNEL": "5 1 2 3 2 1"
+    },
+    "unwrap": {
+        "coherence_mask": {
+            "enabled": true,
+            "threshold": 0.3
+        },
+        "enabled": true,
+        "snaphu_path": "snaphu",
+        "UW_METHOD": "SNAPHU",
+        "UW_OUT_FILE": "unwrapped_phase.raw",
+        "UW_OUT_FORMAT": "REAL4",
+        "UW_SNAPHU_MODE": "DEFO",
+        "UW_SNAPHU_COH": "coherence.raw",
+        "UW_SNAPHU_LOG": "snaphu.log",
+        "UW_SNAPHU_INIT": "MST",
+        "UW_SNAPHU_VERBOSE": "OFF"
+    },
+    "los": {
+        "enabled": true,
+        "output_file": "los_displacement.raw",
+        "input_nodata": -999.0,
+        "nodata": -999.0
+    },
+    "geotiff": {
+        "enabled": true,
+        "output_dir": "geocoded",
+        "gcp_step": 32,
+        "pixel_size": null,
+        "resampling": "bilinear",
+        "nodata": -9999.0
+    }
+}

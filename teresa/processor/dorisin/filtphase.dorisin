@@ -1,0 +1,18 @@
+c Teresa DORIS Goldstein phase-filtering step
+SCREEN          info
+MEMORY          1000
+BEEP            error
+OVERWRITE
+BATCH ON
+PROCESS         FILTPHASE
+LOGFILE         log.out
+M_RESFILE       ../master/master.res
+S_RESFILE       slave.res
+I_RESFILE       coreg.out
+PF_METHOD       goldstein
+PF_OUT_FILE     filtered_interferogram.raw
+PF_ALPHA        0.5
+PF_BLOCKSIZE    32
+PF_OVERLAP      4
+PF_KERNEL       5 1 2 3 2 1
+STOP

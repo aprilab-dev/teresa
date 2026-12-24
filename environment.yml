@@ -4,3 +4,14 @@ channels:
 dependencies:
   - python=3.9
   - rasterio
+  - numpy
+  - scipy
+  - numba
+  - psutil
+  - pyyaml
+  - click
+  - h5py
+  - affine
+  - matplotlib-base
+  - lxml
+  - pip

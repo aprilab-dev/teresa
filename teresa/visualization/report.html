@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<!--__REPORT_REVISION__-->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TERESA · 干涉处理结果</title>
+<style>
+:root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#182b39;background:#f0f4f7;font-size:16px;--teal:#087f82;--line:#dce5eb}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #49c7be;outline-offset:3px}aside{width:248px;position:fixed;inset:0 auto 0 0;background:#142b38;color:#dce8ef;display:flex;flex-direction:column;padding:30px 18px;z-index:2}.brand{letter-spacing:.2em;font-size:25px;font-weight:750;color:#fff}.subtitle{font-size:14px;color:#a7c1cc;margin:8px 0 32px}.side-label{font-size:13px;color:#9db7c4;margin:0 10px 12px;letter-spacing:.1em}nav{display:grid;gap:5px}nav button{border:0;background:transparent;color:#c4d5df;text-align:left;padding:13px 12px;border-radius:7px;font-size:15px;display:flex;align-items:center;gap:9px}nav button:hover{background:#203c4a}nav button.active{background:#e5f8f3;color:#135750;font-weight:650}.indicator{width:7px;height:7px;border-radius:50%;background:#68808c;flex-shrink:0}.ready .indicator{background:#37bca5}.error .indicator{background:#e7a153}.side-foot{margin-top:auto;padding:24px 10px 0;color:#9db7c4;font-size:13px;line-height:1.9}main{margin-left:248px;padding:30px 36px;max-width:1740px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px}.eyebrow{color:#087f82;font-size:13px;letter-spacing:.13em;font-weight:700}h1{font-size:27px;margin:7px 0 6px;font-weight:650}h2{font-size:23px;margin:0}.muted{color:#647989;font-size:14px;line-height:1.7}.header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn{background:#fff;border:1px solid var(--line);border-radius:7px;padding:9px 14px;color:#294452;font-size:14px;text-decoration:none;display:inline-block}.btn:hover{border-color:#087f82}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}.stat{border:1px solid var(--line);background:#fff;border-radius:10px;padding:17px 20px}.stat span{display:block;font-size:13px;color:#6d8090;margin-bottom:8px}.stat strong{font-size:21px;font-weight:620}.content{border:1px solid var(--line);background:#fff;border-radius:12px;overflow:hidden}.content-head{padding:23px 25px 17px;border-bottom:1px solid #e7edf1;display:flex;gap:18px;justify-content:space-between;align-items:center}.tag{background:#e6f6f1;color:#17755c;border-radius:20px;font-size:13px;padding:6px 12px;white-space:nowrap}.tag.error{background:#fff1df;color:#8d5c10}.tabs{display:flex;gap:8px;padding:18px 24px 0;flex-wrap:wrap}.tabs button{border:1px solid var(--line);border-radius:6px;background:#fff;color:#506779;padding:8px 17px;font-size:14px}.tabs button.selected{background:#edf8f7;border-color:#49a9a1;color:#006c68}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 24px 8px;flex-wrap:wrap}.toolbar-controls{display:flex;gap:7px;align-items:center}.viewer{height:65vh;min-height:360px;overflow:auto;display:flex;background:#fff;border-top:1px solid #f1f4f6;border-bottom:1px solid #e8eef2}.viewer img{display:block;object-fit:contain;flex-shrink:0;margin:auto;max-width:100%;max-height:100%}.details{padding:20px 25px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.detail span{font-size:13px;color:#718390;display:block;margin-bottom:6px}.detail b{font-size:15px;font-weight:550}.note{padding:0 25px 20px;line-height:1.8;font-size:14px;color:#5d7382}.source{overflow-wrap:anywhere;font-family:Consolas,monospace;font-size:12px;color:#758a97;margin-top:10px}.empty{padding:80px 25px;text-align:center;line-height:2;color:#657c8b}.hidden{display:none!important}footer{margin:20px 0;color:#718694;font-size:13px;line-height:1.9}.live{display:flex;gap:6px;align-items:center;font-size:14px;color:#516b7b}.progress{height:4px;background:#e7eef1;margin-top:12px;border-radius:3px;overflow:hidden}.progress i{display:block;background:#159a91;height:100%}@media(max-width:950px){aside{width:210px;padding:25px 12px}main{margin-left:210px;padding:22px 18px}.details{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column}.stat{padding:14px}.stat strong{font-size:18px}}@media(max-width:650px){aside{position:static;width:auto;padding:20px}.brand{font-size:21px}.subtitle{margin:6px 0 15px}.side-label,.side-foot{display:none}nav{display:flex;overflow-x:auto;margin-top:10px}nav button{white-space:nowrap;flex-shrink:0;padding:10px}main{margin-left:0;padding:18px 12px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:16px}.content-head{padding:18px}.viewer{height:58vh;min-height:300px}.details{padding:18px}.toolbar,.tabs{margin-left:15px;margin-right:15px}.tabs{padding:15px 0 0}h1{font-size:24px}.header-actions{width:100%}.note{padding:0 18px 18px}}
+.pair-search{position:relative;width:232px;max-width:100%}
+.pair-search input{background:#fff;border:1px solid var(--line);border-radius:7px;color:#182b39;padding:10px 12px;width:100%}
+.pair-menu{background:#fff;border:1px solid var(--line);border-radius:7px;box-shadow:0 6px 20px #182b3926;left:0;margin-top:5px;position:absolute;right:0;z-index:3}
+.pair-menu ul{list-style:none;margin:0;max-height:252px;overflow:auto;padding:4px}
+.pair-menu li{border-radius:5px;cursor:pointer;padding:8px 9px}
+.pair-menu li:hover,.pair-menu li[aria-selected="true"]{background:#e5f8f3;color:#135750}
+.pair-menu small{color:#516b7b;display:block;margin-top:2px}
+.pair-menu [role="status"]{color:#647989;font-size:14px;padding:10px 12px}
+</style>
+</head>
+<body>
+<aside><div class="brand">TERESA</div><div class="subtitle">InSAR · 处理结果浏览器</div><div class="side-label">处理步骤</div><nav id="nav" aria-label="处理步骤"></nav><div class="side-foot">雷达坐标 · 地理坐标<br>独立 HTML / 无需联网<br><span id="version"></span></div></aside>
+<main>
+<header><div><div class="eyebrow">PROCESSING RESULTS</div><h1>干涉对结果总览</h1><div class="muted" id="updated"></div></div><div class="header-actions"><div class="pair-search"><input id="pair" type="search" placeholder="搜索干涉对或日期" aria-label="搜索干涉对或日期" role="combobox" aria-controls="pair-list" aria-autocomplete="list" aria-expanded="false" autocomplete="off" spellcheck="false">
+<div class="pair-menu" id="pair-menu" hidden><ul id="pair-list" role="listbox" aria-label="干涉对"></ul><div id="pair-no-results" role="status" hidden>未找到干涉对</div></div></div><button class="btn" id="refresh">刷新页面</button><label class="live"><input type="checkbox" id="auto">自动刷新</label></div></header>
+<section class="stats"><div class="stat"><span>主影像 / 从影像</span><strong id="dates"></strong></div><div class="stat"><span>已生成预览</span><strong id="completion"></strong><div class="progress"><i id="progress"></i></div></div><div class="stat"><span>当前坐标系统</span><strong id="coordinate">雷达坐标</strong></div></section>
+<section class="content"><div class="content-head"><div><h2 id="title"></h2><div class="muted" id="subtitle"></div></div><span class="tag" id="status"></span></div><div id="empty" class="empty hidden"></div><div id="result"><div class="tabs" id="tabs" aria-label="结果图层"></div><div class="toolbar"><span class="muted" id="dimensions"></span><div class="toolbar-controls"><button class="btn" id="out" aria-label="缩小">−</button><button class="btn" id="fit">适应窗口</button><button class="btn" id="in" aria-label="放大">＋</button><a id="download" class="btn" download="preview.png">保存 PNG</a></div></div><div class="viewer" id="viewer"><img id="plot" alt=""><div id="image-error" class="empty hidden" role="status"></div></div><div class="details" id="details"></div><div class="note"><div id="note"></div><div class="source" id="source"></div></div></div></section>
+<footer>预览用于快速检查处理结果，不替代原始数据分析。雷达图按产品行列坐标显示；地理编码图按 GeoTIFF 经纬度显示。所有统计仅针对降采样预览。<br>每个步骤完成后更新此页面；自动刷新每 15 秒重新载入当前 HTML。下载到本地的副本不会同步服务器上的新结果。</footer>
+</main>
+<script id="report-data" type="application/json">/*__REPORT_DATA__*/</script>
+<!--__PREVIEW_IMAGES__-->
+<script>
+'use strict';
+const report=JSON.parse(document.getElementById('report-data').textContent), $=id=>document.getElementById(id);
+const keys=Object.keys(report.pairs), hash=new URLSearchParams(location.hash.slice(1));
+let pairKey=keys.includes(hash.get('pair'))?hash.get('pair'):keys[0], stage=report.stages.some(s=>s[0]===hash.get('stage'))?hash.get('stage'):'interfero', layer=Math.max(0,Math.floor(Number(hash.get('layer')))||0), zoom=1, timer;
+function save(){location.replace('#'+new URLSearchParams({pair:pairKey,stage,layer,auto:$('auto').checked?'1':'0'}).toString());}
+function fmt(n){return Number(n).toLocaleString('en-US',{maximumSignificantDigits:6});}
+function renderNav(){const p=report.pairs[pairKey];$('nav').replaceChildren();for(const s of report.stages){const state=p.stages[s[0]]?.status||'pending',b=document.createElement('button');b.className=state+(s[0]===stage?' active':'');b.setAttribute('aria-current',s[0]===stage?'page':'false');const dot=document.createElement('span');dot.className='indicator';b.append(dot,document.createTextNode(s[1]));b.onclick=()=>{stage=s[0];layer=0;render()};$('nav').append(b);}const count=report.stages.filter(s=>p.stages[s[0]]?.status==='ready').length;$('dates').textContent=p.master+' / '+p.slave;$('completion').textContent=count+' / '+report.stages.length+' 步骤';$('progress').style.width=(count/report.stages.length*100)+'%';}
+function render(){renderNav();const record=report.pairs[pairKey].stages[stage],spec=report.stages.find(s=>s[0]===stage);$('title').textContent=spec[1];$('subtitle').textContent=spec[2];const ready=record?.status==='ready';$('status').textContent=ready?'预览已生成':record?.status==='error'?'预览不可用':'等待生成';$('status').className='tag'+(record?.status==='error'?' error':'');$('result').classList.toggle('hidden',!ready);$('empty').classList.toggle('hidden',ready);$('coordinate').textContent=stage==='geotiff'?'EPSG:4326':'雷达坐标';if(!ready){$('empty').textContent=record?.message||'此步骤尚未生成可视化结果，或在参数中未启用。';save();return;}layer=Math.min(layer,record.products.length-1);$('tabs').replaceChildren();record.products.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.label;b.className=i===layer?'selected':'';b.setAttribute('aria-pressed',i===layer?'true':'false');b.onclick=()=>{layer=i;render()};$('tabs').append(b);});const p=record.products[layer];showPlot(p,spec);$('dimensions').textContent=p.shape[1]+' × '+p.shape[0]+' 像元 · '+p.units;$('details').replaceChildren();for(const [label,value] of [['预览采样尺寸',p.preview_shape[1]+' × '+p.preview_shape[0]],['采样有效比例',p.valid_percent.toFixed(1)+'%'],['采样最小 / 最大值',fmt(p.min)+' / '+fmt(p.max)],['采样 P2 / P98',fmt(p.p2)+' / '+fmt(p.p98)]]){const div=document.createElement('div');div.className='detail';const span=document.createElement('span'),b=document.createElement('b');span.textContent=label;b.textContent=value;div.append(span,b);$('details').append(div);}$('note').textContent=p.scale_note+' 预览为最近邻/步长采样，细条纹可能混叠，请使用原始数据进行定量分析。';$('source').textContent=p.source+' · 更新 '+record.updated;setZoom(1);save();}
+function showImageError(){
+    $('plot').classList.add('hidden');
+    $('download').classList.add('hidden');
+    $('image-error').classList.remove('hidden');
+    $('image-error').textContent='这张预览图无法加载，请重新生成或下载最新的 index.html。';
+    $('status').textContent='图片加载失败';
+    $('status').className='tag error';
+}
+function showPlot(product,spec){
+    const plot=$('plot'), download=$('download'), image=$('preview-'+product.image);
+    plot.classList.remove('hidden');
+    download.classList.remove('hidden');
+    $('image-error').classList.add('hidden');
+    if(!image){
+        plot.removeAttribute('src');
+        showImageError();
+        return;
+    }
+    const source='data:image/png;base64,'+image.textContent;
+    plot.alt=spec[1]+' · '+product.label+'，色标单位 '+product.units;
+    plot.src=source;
+    download.href=source;
+    download.download=pairKey+'_'+stage+'_'+layer+'.png';
+}
+$('plot').addEventListener('error',()=>{if($('plot').getAttribute('src'))showImageError();});
+function setZoom(z){zoom=Math.max(1,Math.min(5,z));const img=$('plot');if(zoom===1){img.style.width='';img.style.height='';img.style.maxWidth='100%';img.style.maxHeight='100%';}else{img.style.maxWidth='none';img.style.maxHeight='none';img.style.width=(zoom*100)+'%';img.style.height='auto';} $('fit').textContent=zoom===1?'适应窗口':Math.round(zoom*100)+'%';}
+const pairSearch=$('pair'), pairMenu=$('pair-menu'), pairList=$('pair-list');
+let matches=[], activeMatch=-1;
+function matchText(value){return value.replace(/[\s/_-]/g,'');}
+function showPairs(query){
+    const search=matchText(query);
+    matches=keys.filter(key=>{
+        const {master,slave}=report.pairs[key];
+        return matchText(key).includes(search)||(String(master)+slave).includes(search)||(String(slave)+master).includes(search);
+    });
+    activeMatch=-1;
+    pairSearch.removeAttribute('aria-activedescendant');
+    pairList.replaceChildren();
+    matches.forEach((key,index)=>{
+        const {master,slave}=report.pairs[key];
+        const option=document.createElement('li'), dates=document.createElement('small');
+        option.id='pair-option-'+index;
+        option.setAttribute('role','option');
+        option.setAttribute('aria-selected','false');
+        dates.textContent='主影像 '+master+' / 从影像 '+slave;
+        option.append(document.createTextNode(key),dates);
+        option.addEventListener('mousedown',event=>event.preventDefault());
+        option.addEventListener('click',()=>selectPair(key));
+        pairList.append(option);
+    });
+    $('pair-no-results').hidden=matches.length!==0;
+    pairMenu.hidden=false;
+    pairSearch.setAttribute('aria-expanded','true');
+}
+function closePairs(){
+    pairMenu.hidden=true;
+    pairSearch.setAttribute('aria-expanded','false');
+    pairSearch.removeAttribute('aria-activedescendant');
+    pairSearch.value=pairKey;
+}
+function selectPair(key){
+    if(key!==pairKey){
+        pairKey=key;
+        layer=0;
+        render();
+    }
+    closePairs();
+}
+pairSearch.value=pairKey;
+pairSearch.addEventListener('focus',()=>{
+    pairSearch.select();
+    showPairs('');
+});
+pairSearch.addEventListener('click',()=>{
+    if(pairMenu.hidden){
+        pairSearch.select();
+        showPairs('');
+    }
+});
+pairSearch.addEventListener('blur',closePairs);
+pairSearch.addEventListener('input',()=>showPairs(pairSearch.value));
+pairSearch.addEventListener('keydown',event=>{
+    if(event.isComposing)return;
+    if(event.key==='Escape'&&!pairMenu.hidden){
+        event.preventDefault();
+        closePairs();
+    }else if(event.key==='Enter'&&!pairMenu.hidden){
+        event.preventDefault();
+        const key=matches[activeMatch]??(matches.includes(pairSearch.value)?pairSearch.value:matches[0]);
+        if(key)selectPair(key);
+    }else if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+        event.preventDefault();
+        if(pairMenu.hidden)showPairs('');
+        if(!matches.length)return;
+        pairList.children[activeMatch]?.setAttribute('aria-selected','false');
+        const direction=event.key==='ArrowDown'?1:-1;
+        if(activeMatch<0){
+            activeMatch=direction===1?0:matches.length-1;
+        }else{
+            activeMatch=Math.max(0,Math.min(matches.length-1,activeMatch+direction));
+        }
+        const option=pairList.children[activeMatch];
+        option.setAttribute('aria-selected','true');
+        pairSearch.setAttribute('aria-activedescendant',option.id);
+        option.scrollIntoView({block:'nearest'});
+    }
+});
+$('in').onclick=()=>setZoom(zoom+.5);$('out').onclick=()=>setZoom(zoom-.5);$('fit').onclick=()=>setZoom(1);$('refresh').onclick=()=>location.reload();$('auto').checked=hash.get('auto')==='1';function auto(){clearInterval(timer);if($('auto').checked)timer=setInterval(()=>location.reload(),15000);save();}$('auto').onchange=auto;$('updated').textContent='数据更新于 '+report.updated;$('version').textContent='Preview module v'+report.version;render();auto();
+</script>
+</body></html>

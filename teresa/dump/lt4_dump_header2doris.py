@@ -1,5 +1,3 @@
-
-
 import os
 import numpy as np
 from xml.etree import ElementTree
@@ -81,7 +79,7 @@ def extract_lt4_meta(source_meta_path):
     meta["Radar_wavelength (m)"] = root.findtext("sensor/lamda")
     meta["First_pixel_azimuth_time (UTC)"] = root.findtext("imageinfo/imagingTime/start")
     meta["Last_pixel_azimuth_time (UTC)"] = root.findtext("imageinfo/imagingTime/end")
-    
+
     PRF = float(root.findtext("sensor/waveParams/wave/PRF"))
     meta["Pulse_Repetition_Frequency (computed, Hz)"] = PRF
     meta["Total_azimuth_band_width (Hz)"] = float(root.findtext("processinfo/AzimuthLookBandWidth"))
@@ -119,7 +117,7 @@ def extract_lt4_meta(source_meta_path):
         meta["Orbit_VY"].append(float(gps.findtext("yVelocitye")))
         meta["Orbit_VZ"].append(float(gps.findtext("zVelocitye")))
 
-    
+
     # 轨道排序去重（严格递增）- 以 Orbit_Time 为主键，其他字段保持一致排序和去重
     keys = [
         "Orbit_Time",
@@ -168,7 +166,7 @@ def extract_lt4_meta(source_meta_path):
 
 def write_res_file(meta):
     """将字典输出为 Doris 识别的文本格式"""
-    
+
     # --- 1. 打印 Doris 必须的起始信息和流程控制记分牌 ---
     print("===========================================================")
     print("           TERESA - 国产卫星 SAR 图像配准工具 (v0.1)           ")
@@ -251,7 +249,7 @@ def write_res_file(meta):
     print("* End_readfiles:_NORMAL")
     print("**************************************************************")
     print("\n\n")
-    
+
     # --- 4. 打印轨道数据块 ---
     print("**************************************************************")
     print("*_Start_leader_datapoints")
@@ -283,14 +281,10 @@ def lt4_dump_header2doris(source_meta_path, work_dir):
     """对齐 teresa 包的接口"""
     result_file = os.path.join(work_dir, "slave.res")
     meta = extract_lt4_meta(source_meta_path)
-    
+
     with open(result_file, "w") as f:
         with redirect_stdout(f):
             write_res_file(meta)
-            
+
 
 # 独立测试入口
-if __name__ == "__main__":
-    source_meta_path = "/data/test/junjun/teresa_test_data/teresa_doris/lt4/first_priority/JZ1_MYC_STRIP1_013591_E113.3_N39.8_20260309_SLC_HH_L10000068320/JZ1_MYC_STRIP1_013591_E113.3_N39.8_20260309_SLC_HH_L10000068320.meta.xml"
-    work_dir = "/data/test/junjun/teresa_test_data/teresa_doris/lt4/result"
-    lt4_dump_header2doris(source_meta_path, work_dir)

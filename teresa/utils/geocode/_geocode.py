@@ -40,6 +40,13 @@ from ._orbit import (
 
 _log_file = None
 
+# DORIS/LuTan numbers may use decimal or E/e/D/d scientific notation.
+_DORIS_NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[EeDd][-+]?\d+)?"
+
+
+def _doris_float(value):
+    return float(value.replace("D", "E").replace("d", "e"))
+
 
 @dataclass
 class ForwardGeocodeInput:
@@ -164,7 +171,7 @@ class DorisResParser:
 
         except Exception as e:
             _print(f"Error parsing res file {res_file}: {e}")
-            return {}
+            raise ValueError(f"Cannot parse DORIS result file {res_file}: {e}") from e
 
     @staticmethod
     def _parse_general_parameters(content: str) -> Dict[str, Any]:
@@ -214,9 +221,9 @@ class DorisResParser:
         if match:
             params['azimuth_pixel_spacing'] = float(match.group(1))
 
-        match = re.search(r'PRF.*\(Hz\):\s*([\d.]+)', content)
+        match = re.search(r'PRF.*\(Hz\):\s*(' + _DORIS_NUMBER + r')', content)
         if match:
-            params['prf'] = float(match.group(1))
+            params['prf'] = _doris_float(match.group(1))
 
         match = re.search(r'Terrain_height:\s*([\d.-]+)', content)
         if match:
@@ -347,33 +354,33 @@ class DorisResParser:
             _print(f"Found Last pixel azimuth time: {params['last_pixel_time']}")
 
         # Pulse repetition frequency.
-        match = re.search(r'Pulse_Repetition_Frequency.*\(computed, Hz\):\s*([\d.]+)', content)
+        match = re.search(r'Pulse_Repetition_Frequency.*\(computed, Hz\):\s*(' + _DORIS_NUMBER + r')', content)
         if match:
-            params['prf_computed'] = float(match.group(1))
+            params['prf_computed'] = _doris_float(match.group(1))
             _print(f"Found PRF (computed): {params['prf_computed']} Hz")
 
         # Parse total azimuth bandwidth.
-        match = re.search(r'Total_azimuth_band_width.*\(Hz\):\s*([\d.]+)', content)
+        match = re.search(r'Total_azimuth_band_width.*\(Hz\):\s*(' + _DORIS_NUMBER + r')', content)
         if match:
-            params['total_azimuth_bandwidth'] = float(match.group(1))
+            params['total_azimuth_bandwidth'] = _doris_float(match.group(1))
             _print(f"Found Total azimuth bandwidth: {params['total_azimuth_bandwidth']} Hz")
 
         # Parse range time to first pixel.
-        match = re.search(r'Range_time_to_first_pixel.*\(2way\).*\(ms\):\s*([\d.]+)', content)
+        match = re.search(r'Range_time_to_first_pixel.*\(2way\).*\(ms\):\s*(' + _DORIS_NUMBER + r')', content)
         if match:
-            params['range_time_to_first_pixel'] = float(match.group(1))
+            params['range_time_to_first_pixel'] = _doris_float(match.group(1))
             _print(f"Found Range time to first pixel: {params['range_time_to_first_pixel']} ms")
 
         # Parse range sampling rate.
-        match = re.search(r'Range_sampling_rate.*\(computed, MHz\):\s*([\d.]+)', content)
+        match = re.search(r'Range_sampling_rate.*\(computed, MHz\):\s*(' + _DORIS_NUMBER + r')', content)
         if match:
-            params['range_sampling_rate'] = float(match.group(1))
+            params['range_sampling_rate'] = _doris_float(match.group(1))
             _print(f"Found Range sampling rate: {params['range_sampling_rate']} MHz")
 
         # Parse total range bandwidth.
-        match = re.search(r'Total_range_band_width.*\(MHz\):\s*([\d.]+)', content)
+        match = re.search(r'Total_range_band_width.*\(MHz\):\s*(' + _DORIS_NUMBER + r')', content)
         if match:
-            params['total_range_bandwidth'] = float(match.group(1))
+            params['total_range_bandwidth'] = _doris_float(match.group(1))
             _print(f"Found Total range bandwidth: {params['total_range_bandwidth']} MHz")
 
         return params
@@ -394,42 +401,37 @@ class DorisResParser:
 
         # Parse orbit datapoints section.
         orbit_points_section = re.search(
-            r'\*_Start_leader_datapoints\b.*?\* End_leader_datapoints:_NORMAL',
-            content, re.DOTALL
+            r'\*_Start_leader_datapoints\b.*?\*\s*End_leader_datapoints:\s*_NORMAL',
+            content, re.DOTALL | re.IGNORECASE
         )
 
         if orbit_points_section:
             points_text = orbit_points_section.group(0)
             lines = points_text.split('\n')
 
-            # Skip headers and parse only data rows.
-            data_started = False
             for line in lines:
-                # Skip header and separator lines.
-                if not data_started and ('t(s)' in line or 'NUMBER_OF_DATAPOINTS' in line):
+                fields = line.split()
+                if not fields or not re.fullmatch(_DORIS_NUMBER, fields[0]):
                     continue
-                if '*_Start_leader_datapoints:' in line or '* End_leader_datapoints:' in line:
-                    continue
+                if len(fields) not in (4, 7) or any(
+                        not re.fullmatch(_DORIS_NUMBER, value) for value in fields):
+                    raise ValueError(f"Malformed orbit state vector: {line.strip()}")
+                record = tuple(_doris_float(value) for value in fields)
+                if not all(math.isfinite(value) for value in record):
+                    raise ValueError("Orbit state vectors contain non-finite values")
+                orbit_data.append(record)
 
-                match = re.match(
-                    r'\s*([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)(?:\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+))?', line.strip())
-                if match:
-                    groups = match.groups()
-                    time, x, y, z = map(float, groups[0:4])
-
-                    # Check whether VX/VY/VZ values exist.
-                    if groups[4] and groups[5] and groups[6]:
-                        vx, vy, vz = map(float, groups[4:7])
-                        orbit_data.append((time, x, y, z, vx, vy, vz))
-                    else:
-                        orbit_data.append((time, x, y, z))
-
-                    data_started = True
-
-            params['orbit_data'] = orbit_data
+            expected = re.search(r'NUMBER_OF_DATAPOINTS:\s*(\d+)', points_text, re.IGNORECASE)
+            if expected and len(orbit_data) != int(expected.group(1)):
+                raise ValueError(
+                    f"Orbit record count mismatch: declared {expected.group(1)}, "
+                    f"parsed {len(orbit_data)}"
+                )
             has_velocity = len(orbit_data) > 0 and len(orbit_data[0]) == 7
             _print(f"Found {len(orbit_data)} orbit data points" +
                    (" with velocity data" if has_velocity else ""))
+
+        params['orbit_data'] = orbit_data
 
         # Parse number of orbit records.
         match = re.search(r'\(Check\)Number of records in ref\. file:\s*(\d+)', content)
@@ -544,11 +546,9 @@ class GeocodingProcessor:
         ml_lines, ml_pixels = dem_radar.shape
         _print(f"Multilooked DEM dimensions: {ml_lines} lines x {ml_pixels} pixels")
 
-        # Line/pixel of first point in original master coordinates
-        # very_first_line = float(product_info.line_start) + (multiL - 1.0) / 2.0
-        # first_pixel = float(product_info.pixel_start) + (multiP - 1.0) / 2.0
-        very_first_line = 0.0
-        first_pixel = 0.0
+        # DORIS result windows are 1-based; use the centre of each look block.
+        very_first_line = float(product_info.line_start) + (multiL - 1.0) / 2.0
+        first_pixel = float(product_info.pixel_start) + (multiP - 1.0) / 2.0
         _print(f"First line in master coordinates: {very_first_line:.2f}")
         _print(f"First pixel in master coordinates: {first_pixel:.2f}")
 
@@ -583,14 +583,15 @@ class GeocodingProcessor:
 
         # Use center pixel range to compute initial scene position
         center_pixel = first_pixel + (ml_pixels / 2.0) * multiP
-        center_range_time = image_geom.near_range_time + center_pixel * image_geom.pixel_time_interval
+        center_range_time = image_geom.pix2tr(center_pixel)
         center_slant_range = SOL * center_range_time / 2.0  # Two-way to one-way distance
 
         _print(f"Center pixel: {center_pixel:.2f}")
         _print(f"Center range time (2-way): {center_range_time*1000:.6f} ms")
         _print(f"Center slant range (1-way): {center_slant_range:.2f} m")
 
-        if hasattr(image_geom, 'scene_center_lat') and hasattr(image_geom, 'scene_center_lon'):
+        if (image_geom.scene_center_lat is not None and
+                image_geom.scene_center_lon is not None):
             center_lat = np.radians(image_geom.scene_center_lat)
             center_lon = np.radians(image_geom.scene_center_lon)
 
@@ -663,10 +664,10 @@ class GeocodingProcessor:
             scene_height_init = np.linalg.norm(scene_center_xyz) - ellipsoid.a
             _print(f"Initial guess: lat={scene_lat_init:.4f}°, lon={scene_lon_init:.4f}°, h={scene_height_init:.1f}m")
 
-        _print(f"Expected from res: lat={image_geom.scene_center_lat:.4f}°, lon={image_geom.scene_center_lon:.4f}°")
+        _print(f"Expected from res: lat={image_geom.scene_center_lat}, lon={image_geom.scene_center_lon}")
         # Numba-accelerated core computation
 
-        @jit(nopython=True, parallel=True, fastmath=True)
+        @jit(nopython=True, parallel=True)
         def compute_geocoding_core(dem, orbit_pos_arr, orbit_vel_arr,
                                    first_line, first_pix, multiL, multiP,
                                    near_range_t, pixel_time_int,
@@ -716,8 +717,7 @@ class GeocodingProcessor:
 
                     # Calculate pixel and range time
                     pixel = first_pix + j * multiP
-                    # Try WITHOUT the -1.0 offset (C++ might not use it)
-                    range_time = near_range_t + pixel * pixel_time_int
+                    range_time = near_range_t + (pixel - 1.0) * pixel_time_int
 
                     # Elevated ellipsoid parameters
                     a_elev = ell_a + height
@@ -819,7 +819,7 @@ class GeocodingProcessor:
 
         # Run computation
         PHI, LAMBDA = compute_geocoding_core(
-            dem_radar.astype(np.float32),
+            np.asarray(dem_radar, dtype=np.float32),
             orbit_pos, orbit_vel,
             very_first_line, first_pixel,
             multiL, multiP,
@@ -847,10 +847,7 @@ class GeocodingProcessor:
             _print(f"Longitude range: [{np.nanmin(LAMBDA):.6f}, {np.nanmax(LAMBDA):.6f}] degrees")
             _print(f"Valid points: {valid_count} / {total_count} ({valid_count/total_count*100:.1f}%)")
         else:
-            _print("WARNING: All outputs are NaN! Check:")
-            _print("  1. DEM values are valid")
-            _print("  2. Orbit data is correct")
-            _print("  3. Image geometry parameters are correct")
+            raise ValueError("Geocoding produced no valid coordinates; check DEM, orbit and geometry")
 
         # Write output files
         _print("Writing output files...")
@@ -1026,7 +1023,8 @@ def run_geocode_forward(dem_radar_filename: str,
                         alooks: int = 1,
                         output_lat: str = 'lat.rdr',
                         output_lon: str = 'lon.rdr',
-                        log_file: str = 'run_geocode.log') -> None:
+                        log_file: str = 'run_geocode.log',
+                        radar_window: Optional[Tuple[int, int, int, int]] = None) -> None:
     """
     Generate forward geocoding lookup tables from radar to geographic coordinates.
 
@@ -1038,6 +1036,7 @@ def run_geocode_forward(dem_radar_filename: str,
         output_lat: Output latitude file
         output_lon: Output longitude file
         log_file: Log file name
+        radar_window: Inclusive line and pixel bounds on the reference grid
 
     Returns:
         result: None.
@@ -1051,23 +1050,37 @@ def run_geocode_forward(dem_radar_filename: str,
     # This currently uses a direct parser from the .res file.
     orb, image_geom = prepare_orbit_imagegeometry(resfile)
 
-    nlines = image_geom.num_lines
-    npixels = image_geom.num_pixels
+    if any(isinstance(value, bool) or int(value) != value or value < 1
+           for value in (alooks, rlooks)):
+        raise ValueError("alooks and rlooks must be positive integers")
+    alooks, rlooks = int(alooks), int(rlooks)
+    if radar_window is None:
+        radar_window = (
+            image_geom.crop_first_line, image_geom.crop_last_line,
+            image_geom.crop_first_pixel, image_geom.crop_last_pixel,
+        )
+    line_start, line_end, pixel_start, pixel_end = radar_window
+    if not (image_geom.crop_first_line <= line_start <= line_end <= image_geom.crop_last_line
+            and image_geom.crop_first_pixel <= pixel_start <= pixel_end <= image_geom.crop_last_pixel):
+        raise ValueError("Radar lookup window is outside the reference SLC crop")
+    nlines = line_end - line_start + 1
+    npixels = pixel_end - pixel_start + 1
 
     # DEM geometry placeholder (replace with DEM metadata when needed).
 
     # Create geocode processor
-    processor = GeocodingProcessor(log_file=log_file)
+    # Logging is already configured above; do not truncate parser diagnostics.
+    processor = GeocodingProcessor()
 
     # Read DEM
-    dem_radar = read_dem_binary(dem_radar_filename, nlines // alooks, npixels // rlooks)
+    dem_radar = read_radar_dem(dem_radar_filename, nlines, npixels, alooks, rlooks)
 
     # Define product info
     product_info = ProductInfo(
-        line_start=1,
-        line_end=nlines,
-        pixel_start=1,
-        pixel_end=npixels,
+        line_start=line_start,
+        line_end=line_end,
+        pixel_start=pixel_start,
+        pixel_end=pixel_end,
         multilook_L=alooks,
         multilook_P=rlooks
     )
@@ -1101,6 +1114,7 @@ def run_geocode_forward(dem_radar_filename: str,
         print(f"Error during geocoding: {e}")
         import traceback
         traceback.print_exc()
+        raise
 
 
 # ------------------------------------------------------------------------
@@ -1133,6 +1147,66 @@ def read_dem_binary(filename: str,
     return data.reshape(lines, pixels)
 
 
+def read_radar_dem(filename, lines, pixels, alooks=1, rlooks=1,
+                   nodata=None, chunk_rows=256):
+    """Read a full-resolution or already-looked float32 radar DEM.
+
+    Full-resolution files are mapped read-only and averaged in bounded row
+    chunks. Incomplete edge blocks are dropped, matching DORIS multilooking.
+    Non-finite samples and an optional explicit NoData are excluded; empty
+    blocks become NaN. Never infer NoData from negative elevations.
+    """
+    values = (lines, pixels, alooks, rlooks, chunk_rows)
+    if any(isinstance(value, bool) or int(value) != value or value < 1
+           for value in values):
+        raise ValueError("DEM dimensions, looks and chunk_rows must be positive integers")
+    lines, pixels, alooks, rlooks, chunk_rows = map(int, values)
+    out_lines, out_pixels = lines // alooks, pixels // rlooks
+    if not out_lines or not out_pixels:
+        raise ValueError("Multilook factors exceed the radar DEM dimensions")
+    file_bytes = os.path.getsize(filename)
+    full_bytes = lines * pixels * 4
+    looked_bytes = out_lines * out_pixels * 4
+    if file_bytes not in (full_bytes, looked_bytes):
+        raise ValueError(
+            f"Radar DEM size mismatch for {filename}: got {file_bytes} bytes; "
+            f"expected {full_bytes} (full resolution) or {looked_bytes} "
+            f"({out_lines} x {out_pixels}, looks {alooks} x {rlooks})"
+        )
+    if file_bytes == looked_bytes:
+        result = np.fromfile(filename, dtype=np.float32).reshape(out_lines, out_pixels)
+        result[~np.isfinite(result)] = np.nan
+        if nodata is not None:
+            result[result == nodata] = np.nan
+        _print(f"Read already-multilooked radar DEM: {result.shape}")
+        return result
+
+    _print(f"Multilooking radar DEM {lines} x {pixels} to "
+           f"{out_lines} x {out_pixels}, looks={alooks} x {rlooks}")
+    source = np.memmap(filename, dtype=np.float32, mode='r', shape=(lines, pixels))
+    result = np.full((out_lines, out_pixels), np.nan, dtype=np.float32)
+    # Aim for <=64 MiB per float32 input buffer, including unusually wide scenes.
+    budget_rows = max(alooks, (64 * 1024 * 1024) // (pixels * 4))
+    output_chunk = max(1, min(chunk_rows, budget_rows) // alooks)
+    try:
+        for start in range(0, out_lines, output_chunk):
+            end = min(out_lines, start + output_chunk)
+            block = np.array(source[start * alooks:end * alooks,
+                                    :out_pixels * rlooks], copy=True)
+            valid = np.isfinite(block)
+            if nodata is not None:
+                valid &= block != nodata
+            block[~valid] = 0.0
+            shape = (end - start, alooks, out_pixels, rlooks)
+            sums = block.reshape(shape).sum(axis=(1, 3), dtype=np.float64)
+            counts = valid.reshape(shape).sum(axis=(1, 3))
+            np.divide(sums, counts, out=result[start:end], where=counts > 0)
+    finally:
+        source._mmap.close()
+    _print(f"Radar DEM ready: {result.shape}, {result.nbytes / 1024**2:.1f} MiB")
+    return result
+
+
 def prepare_orbit_imagegeometry(resfile):
     """
     Build Orbit and ImageGeometry objects from a Doris .res file.
@@ -1144,10 +1218,14 @@ def prepare_orbit_imagegeometry(resfile):
         orbit_image_geom: Tuple (orbit, image_geom).
     """
     parameters = DorisResParser.parse_res_file(resfile)
-    orbit_data = parameters['orbit_data']
+    orbit_data = parameters.get('orbit_data', [])
+    if len(orbit_data) < 4:
+        raise ValueError(f"{resfile}: found {len(orbit_data)} orbit points; at least 4 are required")
+    if len({len(record) for record in orbit_data}) != 1:
+        raise ValueError(f"{resfile}: mixed position-only and position/velocity orbit records")
 
     # 1. Initialize orbit interpolator from orbit data vectors.
-    orbit = Orbit(interp_method=5)  # Use 5th degree polynomial
+    orbit = Orbit(interp_method=min(5, len(orbit_data) - 1))
     # Extract vectors from orbit_data list.
     time_vec = [record[0] for record in orbit_data]
     x_vec = [record[1] for record in orbit_data]
@@ -1167,47 +1245,46 @@ def prepare_orbit_imagegeometry(resfile):
     # 2. Build image geometry from .res file.
     # 2.1 Time parameters.
     first_dt = parameters['first_pixel_datetime']
-    last_dt = parameters['last_pixel_datetime']
     day0 = first_dt.replace(hour=0, minute=0, second=0, microsecond=0)
     # day_start1 = first_dt.replace(hour=0, minute=0, second=0, microsecond=0)
     # day_start2 = last_dt.replace(hour=0, minute=0, second=0, microsecond=0)
     first_line_time = (first_dt - day0).total_seconds()
-    last_line_time = (last_dt - day0).total_seconds()
     # 2.2 PRF and line_time_interval.
     prf = parameters.get('prf_computed', parameters.get('prf', None))
-    if prf is None or prf <= 0:
+    if prf is None or not math.isfinite(prf) or prf <= 0:
         raise ValueError("Invalid PRF value")
     line_time_interval = 1.0 / prf
 
     # 2.3 Range sampling rate and pixel_time_interval.
     range_sampling_rate_mhz = parameters.get('range_sampling_rate', 0.0)
-    if range_sampling_rate_mhz <= 0:
+    if not math.isfinite(range_sampling_rate_mhz) or range_sampling_rate_mhz <= 0:
         raise ValueError("Invalid range sampling rate")
     pixel_time_interval = 1.0 / (range_sampling_rate_mhz * 1e6)  # MHz -> Hz
 
     # 2.4 Image dimensions.
-    num_lines = parameters.get('naz_original', 1)
-    num_pixels = parameters.get('nr_original', 1)
+    num_lines = parameters.get('naz_original', 0)
+    num_pixels = parameters.get('nr_original', 0)
+    if num_lines < 1 or num_pixels < 1:
+        raise ValueError(f"{resfile}: missing or invalid original image dimensions")
+    last_dt = parameters.get('last_pixel_datetime')
+    last_line_time = ((last_dt - day0).total_seconds() if last_dt is not None
+                      else first_line_time + (num_lines - 1) * line_time_interval)
+    if first_line_time < min(time_vec) or last_line_time > max(time_vec):
+        raise ValueError(f"{resfile}: orbit time range does not cover the image acquisition")
 
     # 2.5 Range time values.
     near_range_time_ms = parameters.get('range_time_to_first_pixel', 0.0)
     near_range_time = near_range_time_ms / 1000.0  # ms → s
 
-    first_pixel = parameters.get('first_pixel', 1) - 1
-    if first_pixel > 0:
-        # Adjust near_range_time to account for cropped pixels
-        range_sampling_rate = parameters.get('range_sampling_rate', 240.0) * 1e6
-        time_correction = first_pixel / range_sampling_rate
-        near_range_time -= time_correction
-        _print(f"Adjusted near_range_time for first_pixel={first_pixel}: {near_range_time*1000:.6f}ms")
-
+    # readfiles range time refers to original pixel 1. Crop coordinates are
+    # retained separately and applied exactly once in ProductInfo/pix2tr.
     far_range_time = near_range_time + (num_pixels - 1) * pixel_time_interval
 
     # 2.6 Wavelength.
     wavelength = parameters.get('radar_wavelength', None)
 
     # 2.7 Look side.
-    look_side = parameters.get('antenna_side', None)
+    look_side = parameters.get('antenna_side', 'right')
 
     # 2.8 Incidence angle.
     incidence_angle_deg = parameters.get('incidence_angle', None)
@@ -1246,6 +1323,13 @@ def prepare_orbit_imagegeometry(resfile):
         scene_corner_lat=scene_corner_lat,
         scene_corner_lon=scene_corner_lon
     )
+    image_geom.crop_first_line = parameters.get('first_line', 1)
+    image_geom.crop_last_line = parameters.get('last_line', num_lines)
+    image_geom.crop_first_pixel = parameters.get('first_pixel', 1)
+    image_geom.crop_last_pixel = parameters.get('last_pixel', num_pixels)
+    if not (1 <= image_geom.crop_first_line <= image_geom.crop_last_line <= num_lines and
+            1 <= image_geom.crop_first_pixel <= image_geom.crop_last_pixel <= num_pixels):
+        raise ValueError(f"{resfile}: crop window lies outside the original image")
     return orbit, image_geom
 
 

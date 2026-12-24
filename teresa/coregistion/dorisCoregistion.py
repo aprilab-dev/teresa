@@ -4,14 +4,14 @@ from datetime import datetime
 from teresa.utils.TeresaLog import global_log
 
 from teresa.processor.dorisProcessor import dorisProcessor
-from teresa.dump.dump_funcs_map import dump_header2doris_funcs, dump_data_funcs 
+from teresa.dump.dump_funcs_map import dump_header2doris_funcs, dump_data_funcs
 
 class dorisCoregistion():
     def __init__(self, params, slc_stack):
         self.slc_stack = slc_stack
         self.params    = params
         self.doris     = dorisProcessor(params)
-    
+
     def run(self):
         """
         Run the coregistration process.
@@ -38,37 +38,26 @@ class dorisCoregistion():
         for date in self.slc_stack.dates:
             if date == self.slc_stack.master_date:
                 continue
-            
+
             # date_dir: folder corresponding to each date
             # 这里的 date_dir 是指每个日期对应的文件夹
             date_dir = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + date
 
             global_log.start_task(self.get_task_info(date))
-            
+
             self.doris.coarseorb(date_dir)
             self.doris.coarsecorr(date_dir)
+
+# 加一行，高质量点选取，输入
+
             self.doris.fine(date_dir)
+
+# 选出来的点可视化，选择的点基本是均匀的；
+
             self.doris.coregpm(date_dir)
             self.doris.resample(date_dir)
-            
-            # interferogram
-            # 干涉图
-            self.doris.interfero(date_dir)
-            self.doris.comprefpha(date_dir)
-            self.doris.subtrrefpha(date_dir)
-            self.doris.comprefdem(date_dir)
-            self.doris.subtrrefdem(date_dir)
 
             global_log.end_task(success=True)
-
-        # Step 6: Generate the DEM file
-        # 6. 生成 dem 文件
-        global_log.start_dem()
-        dem_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + "dem"
-        self.doris.dem(dem_path)
-        global_log.end_dem()
-
-        self.doris.geocode(self.slc_stack.work_dir + os.sep + "workspace")
 
     def create_work_dir(self):
         """
@@ -79,7 +68,7 @@ class dorisCoregistion():
         work_dir = self.slc_stack.work_dir + os.sep + "workspace"
         if not os.path.exists(work_dir):
             os.makedirs(work_dir)
-        
+
         # Step 2: Create the DEM directory
         # 2. 生成 dem 目录
         dem_path = work_dir + os.sep + "dem"
@@ -100,7 +89,7 @@ class dorisCoregistion():
             date_path = work_dir + os.sep + date
             if not os.path.exists(date_path):
                 os.makedirs(date_path)
-            
+
             # Create symbolic links for meta and data files
             # 创建 meta 和 数据文件 的软连接
             src_meta = self.slc_stack.meta_path_map[date]
@@ -112,7 +101,7 @@ class dorisCoregistion():
             dst_data = date_path + os.sep + os.path.basename(src_data)
             if not os.path.exists(dst_data):
                 os.symlink(src_data, dst_data)
-        
+
         # Step 5: Create the dorisin directory
         # 5. 生成 dorisin 目录，并且将 dorisin 文件复制进去
         # teresa/processor
@@ -142,6 +131,10 @@ class dorisCoregistion():
             if dorisin == "stack_parameters" or dorisin == "doris_path":
                 continue
             dorisin_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + "dorisin" + os.sep + dorisin + ".dorisin"
+            # Python-only sections (postprocess/los/geotiff) do not have a
+            # DORIS input-card template.
+            if not os.path.isfile(dorisin_path) or not isinstance(params, dict):
+                continue
             for param, value in params.items():
                 with open(dorisin_path, 'r', encoding='utf-8') as f:
                     lines = f.readlines()
@@ -164,7 +157,7 @@ class dorisCoregistion():
     def read_files(self, date):
         """
         Read files from the specified date path.
-        
+
         Parameters:
             date_path (str): The path to the date directory.
         """
@@ -174,14 +167,14 @@ class dorisCoregistion():
         formatted_date = dt.strftime("%Y-%m-%d")
         global_log.start_read(formatted_date)
 
-        # Two parameters: one is data, the path to the data; the other is date, 
-        # the working directory corresponding to the date. 
-        # They differ by only one letter—do not confuse them. 
+        # Two parameters: one is data, the path to the data; the other is date,
+        # the working directory corresponding to the date.
+        # They differ by only one letter—do not confuse them.
         # 两个参数，一个是 data 数据的路径，一个是 date 日期对应的工作路径，只差一个字母，不要混淆
         date_dir = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + date
 
         image_path = os.path.join(date_dir, "image.raw")
-        resFile_path = os.path.join(date_dir, "slave.res")  
+        resFile_path = os.path.join(date_dir, "slave.res")
         if os.path.exists(image_path) and os.path.exists(resFile_path):
             global_log.read_status("SKIPPED")
             return
@@ -196,9 +189,9 @@ class dorisCoregistion():
 
         global_log.read_data(os.path.basename(data_name))
         data_symlink = os.path.join(date_dir, data_name)
-        dump_data_funcs[radar_type](data_symlink, date_dir)      
+        dump_data_funcs[radar_type](data_symlink, date_dir)
 
-        global_log.read_status("SUCCESS") 
+        global_log.read_status("SUCCESS")
 
 
     def get_master(self):
@@ -208,14 +201,14 @@ class dorisCoregistion():
         master_data_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + self.slc_stack.master_date + os.sep + "image.raw"
         if not os.path.exists(master_data_path):
             raise FileNotFoundError(f"Master data file not found: {master_data_path}")
-        
+
         # Generate symbolic links for data files in the master directory
         # 生成 master 的数据文件软连接
         master_symlink_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + "master" + os.sep + "image_crop.raw"
         if not os.path.exists(master_symlink_path):
             os.symlink(master_data_path, master_symlink_path)
 
-        # Generate the res files in the master directory 
+        # Generate the res files in the master directory
         # 生成 master 的 res 文件
         master_res_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + "master" + os.sep + "master.res"
         date_res_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + self.slc_stack.master_date + os.sep + "slave.res"
@@ -223,13 +216,13 @@ class dorisCoregistion():
             with open(master_res_path, 'w') as master_res:
                 for line in open(date_res_path):
                     master_res.write(line.replace('image.raw', '../master/image_crop.raw'))
-        
-        # Generate the res files for slavedem 
+
+        # Generate the res files for slavedem
         # 生成 slavedem 的 res 文件
         slavedem_res_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep + "dem" + os.sep + "slavedem.res"
         if not os.path.exists(slavedem_res_path):
             shutil.copyfile(master_res_path, slavedem_res_path)
-            
+
         # 适配 depsi2 的读入
         # 1. 在 workspace 路径下，生成一个 dorisstack 文件，内容是 master_date
         file_path = self.slc_stack.work_dir + os.sep + "workspace" + os.sep +  "dorisstack"
@@ -247,10 +240,10 @@ class dorisCoregistion():
     def get_task_info(self, date):
         """
         Get the task information for logging.
-        
+
         Parameters:
             date (str): The date of the task.
-        
+
         Returns:
             dict: A dictionary containing the task information.
         """

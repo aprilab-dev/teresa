@@ -78,12 +78,3 @@ def plot_phase(filename, output_png, nlines, npixels, dtype, downsample_factor=4
 
     # 保存 PNG
     plt.imsave(output_png, phase_down, cmap="jet")
-
-
-if __name__ == "__main__":
-    num_of_lines  = 17920
-    num_of_pixels = 20736
-    filename      = "/data/tests/jinting/changsha/insar/stack/process_pro/workspace/20240309/slave_rsmp.raw"
-
-    plot_amplitude(filename, num_of_lines, num_of_pixels)
-    # plot_phase(filename, num_of_lines, num_of_pixels, dtype)

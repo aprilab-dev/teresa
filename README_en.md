@@ -1,130 +1,53 @@
-<p align="center">
-  <img width="256" src="logo.png" alt="teresa">
-</p>
+<p align="center"><img width="180" src="logo.png" alt="TERESA"></p>
 
-# What is TERESA?
-`TERESA (Terrain Registration and Sampling Software)` is a batch SAR image coregistration tool developed by the APRILAB (Automated Phase Reconstruction and Interferometry Lab), School of Electronics and Information, Northwestern Polytechnical University.  
+# TERESA
 
-It is built upon the European SAR processing software **DORIS**, with extensive customization and optimization tailored specifically for Chinese domestic SAR satellite data.  
+[中文](README.md) · [Changes (Chinese)](CHANGELOG.md) · [Parameters](templates/doris_parms_en.md)
 
-The current version of TERESA successfully supports automated batch processing of image data from major domestic SAR satellites, including **Lutan-1** and the **Fucheng-1 series**. It significantly improves processing efficiency and stability while maintaining high-precision coregistration results. The tool supports automated workflows for large-scale interferogram generation, ground deformation monitoring, and related InSAR applications.  
+TERESA is developed by APRILab at Northwestern Polytechnical University for SAR stack coregistration and differential interferometry. This guide uses LT-1 data on Linux.
 
-Future versions will continue to expand compatibility with more domestic SAR platforms and further integrate intelligent coregistration algorithms and parallel acceleration frameworks, serving the autonomous and engineering-oriented processing of domestic remote sensing data.
+## Workflow
 
-------------------------------------------------------------
+1. **Coregistration** imports SLCs, estimates offsets, fits a registration model and resamples the stack. Skip this stage for an existing registered stack.
+2. **Interferometry** selects pairs by baseline, computes interferograms and coherence, removes flat-earth and terrain phase, corrects background, filters, unwraps, converts phase to LOS displacement and geocodes the products.
 
-📦 Installation
----------
+Two independent corrections are enabled in the new template.
 
-Clone the project and install dependencies (under a conda environment):
+- [LT-1 terrain correction](TERESA_TERRAIN.md) aligns the DEM using SAR amplitude. Turn it off to use conventional DORIS terrain correction.
+- [Large-look correction](LARGE_LOOK.md) removes residual low-frequency phase after terrain correction and preserves the image dimensions.
 
-```bash
-git clone https://github.com/aprilab-dev/teresa.git
-conda env create -f environment.yml 
-```
+## Setup
 
-Install via `pyproject.toml`:
+Install [DORIS](https://github.com/aprilab-dev/doris) and SNAPHU separately. From the project root run the following commands.
 
 ```bash
-git clone https://github.com/aprilab-dev/teresa.git
-cd teresa
-
-# Recommended: use a virtual environment
-conda env create -f environment.yml 
-conda activate teresa
-
-# Install using PEP 517 standard
-pip install -e .
+conda env create -f environment.yml
+conda activate teresa_env
+mkdir -p configs/local
+cp -n templates/doris_coregister.parms configs/local/coreg.parms
+cp -n templates/doris_interferometry.parms configs/local/ifg.parms
 ```
 
-------------------------------------------------------------
+Edit both copies. Use the same `work_dir` and `masterDate`. Set the executable paths, the SLC directory for coregistration and both DEM sections for interferometry.
 
-🚀 Quick Start
----------
+## Run
 
-First, compile the DORIS executable, see:  
-[https://github.com/aprilab-dev/doris.git](https://github.com/aprilab-dev/doris.git)
-
-Configure the DORIS executable path in TERESA:  
-
-- In the `dorisProcessor` class, set the local DORIS executable path in the `_DORIS` variable inside `self._doris`.
-
-Run with a parameter configuration file:  
+Run coregistration first unless the stack is already registered.
 
 ```bash
-python main.py templates/doris.parms
+python main.py configs/local/coreg.parms --validate
+python main.py configs/local/coreg.parms
 ```
 
-Or, after installing with `pyproject.toml`, run directly from terminal:  
+Validate and run interferometry once the stack is ready.
 
 ```bash
-teresa --parms_path templates/doris.parms
+python main.py configs/local/ifg.parms --validate
+python main.py configs/local/ifg.parms
 ```
 
-------------------------------------------------------------
+Under `<work_dir>/workspace/pairs/`, check `pair_selection.csv` for selected pairs and open `visualization/index.html` for previews. Each pair stores GeoTIFFs in `slave/geocoded/`.
 
-⚙️ Configuration File: `doris.params`
-----------
+[Workflow](WORKFLOW_SPLIT.md) · [Postprocessing](templates/doris_postprocess.md) · [Previews](teresa/visualization/README.md) · [Contributing](how_to_contribute.md) (Chinese)
 
-See details in: `/templates/README.md`
-
-------------------------------------------------------------
-
-📁 Project Structure
-----------
-
-```
-teresa/
-├── templates/        Parameter files
-├── teresa/           Coregistration logic
-    ├── coregistion/  Coregistration routines
-    ├── dump/         Data import modules for different satellites
-    ├── processor/    Steps of the coregistration workflow
-    ├── slcStack/     SLC-related data
-    ├── utils/        Utility functions
-    ├── cli.py        Command-line interface
-├── setup.py          CLI setup
-├── main.py           Main entry point
-└── README.md         Project documentation
-```
-
-------------------------------------------------------------
-
-🧪 Example Workspace Structure
-----------
-
-```
-workspace/
-├── yyyymmdd/     Contains original SLC data, meta file symlinks, 
-│                coregistered results, and log files
-├── dem/          DEM-related data and results
-├── dorisin/      Required dorisin files
-└── master/       Master image symlinks and related data
-```
-
-------------------------------------------------------------
-
-👥 Development Team
-----------
-
-**APRILab**  
-Automated Phase Reconstruction and Interferometry Lab  
-School of Electronics and Information, Northwestern Polytechnical University  
-Contact: yuxiao.qin@nwpu.edu.cn  
-Homepage: [APRILab](https://github.com/aprilab-dev)
-
-------------------------------------------------------------
-
-📜 License
---------
-
-This project is released under the **GNU License**. See the LICENSE file for details.
-
-------------------------------------------------------------
-
-🧭 Contribution Guide
----------
-
-We welcome all forms of contributions, including issues, pull requests (PRs), and documentation improvements.  
-
-------------------------------------------------------------
+[APRILab](https://github.com/aprilab-dev) · yuxiao.qin@nwpu.edu.cn · [GPL v3](LICENSE) · [Terrain sources](teresa/processor/terrain/SOURCES.md)

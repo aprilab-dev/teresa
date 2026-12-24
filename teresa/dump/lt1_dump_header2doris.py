@@ -2,9 +2,6 @@
 
 import glob
 import os
-# activate_venv_path = os.path.join('/home/junjun/.local/doris/doris/', 'bin/activate_this.py')
-# with open(activate_venv_path) as f:
-#     exec(f.read(), {'__file__': activate_venv_path})
 # 我的修改，注释掉了两句打印
 # print(f"ERROR   : No orbit files found matching pattern {orbit_pattern} in {orbit_dir}")
 # print(f"INFO    : Looking for orbit files between {start_date_str} and {end_date_str} (Beijing Time)...")
@@ -166,7 +163,7 @@ class LT1:
             f"lat: {container['Scene_centre_latitude']} lon: {container['Scene_centre_longitude']}"
         )
         container["Datafile"] = os.path.basename(
-            locate("LT1*SLC*.tiff", os.path.dirname(self.meta["path"]))
+            locate("LT1*.tiff", os.path.dirname(self.meta["path"]))
         )
 
         # Convert range time to ms

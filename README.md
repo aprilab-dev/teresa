@@ -1,118 +1,53 @@
-<p align="center">
-  <img width="256" src="logo.png" alt="teresa">
-</p>
+<p align="center"><img width="180" src="logo.png" alt="TERESA"></p>
 
-# TERESA 是什么？
-`TERESA（Terrain Registration and Sampling Software）`是由西北工业大学电子信息学院 APRILAB(Automated Phase Reconstruction and Interferometry Lab) 小组开发的一款面向国产卫星的 SAR 图像批量配准工具。该工具以欧洲开发的 SAR 处理软件 DORIS 为基础，进行了深入的定制与优化，专门针对中国国产合成孔径雷达（SAR）卫星数据的特点进行适配与增强。
+# TERESA
 
-当前版本的 Teresa 已成功支持包括 Lutan-1、涪城一号系列等国产主力 SAR 卫星的图像数据处理的自动化批处理，能够在保持高精度配准效果的同时，大幅提升处理效率与稳定性。同时，Teresa 支持多平台运行，可在 Windows 与 Linux 环境下高效处理数据。该工具支持自动化批量处理流程，适用于大规模干涉图生成、地表形变监测和相关 InSAR 应用。
+[English](README_en.md) · [版本对比](CHANGELOG.md) · [参数表](templates/doris_parms.md)
 
-未来版本将持续扩展更多国产SAR平台的兼容性，并进一步集成智能配准算法与并行加速框架，服务于国产遥感数据处理的自主可控与工程化落地。
+TERESA 由西北工业大学 APRILab 开发，用于 SAR 影像批量配准与差分干涉处理。以下以 Linux 下的 LT-1 数据为例。
 
-------------------------------------------------------------
+## 处理流程
 
-📦 安装方式
----------
+1. **配准**。导入 SLC，完成粗配准、精配准、模型拟合和重采样。已有完整配准栈可跳过此阶段。
+2. **干涉**。按时空基线选对，生成干涉图和相干性图，去平、去高，校正低频背景，再进行滤波、解缠、LOS 转换和地理编码。
 
+新版干涉模板默认开启两项独立校正。
 
-克隆项目并安装依赖（conda 环境下）
+- [LT-1 地形相位校正](TERESA_TERRAIN.md)利用 DEM 和 SAR 幅度匹配自动对齐地形。关闭后使用原有 DORIS 去高。
+- [大视数低频误差校正](LARGE_LOOK.md)从去高图估计并扣除低频背景，保持原图尺寸。
 
-    git clone https://github.com/aprilab-dev/teresa.git
-    conda env create -f environment.yml 
+## 安装与配置
 
-pyproject.toml 安装
+另行准备 [DORIS](https://github.com/aprilab-dev/doris) 和 SNAPHU。在项目根目录执行以下命令。
 
-    git clone https://github.com/aprilab-dev/teresa.git
-    cd teresa
+```bash
+conda env create -f environment.yml
+conda activate teresa_env
+mkdir -p configs/local
+cp -n templates/doris_coregister.parms configs/local/coreg.parms
+cp -n templates/doris_interferometry.parms configs/local/ifg.parms
+```
 
-    # 推荐使用虚拟环境
-    conda env create -f environment.yml 
-    conda activate teresa
+编辑两份副本，填入实际路径。两份文件的 `work_dir` 和 `masterDate` 必须一致。配准卡填写 SLC 目录，干涉卡核对两处 DEM 配置和 SNAPHU 路径。
 
-    # 使用 PEP 517 标准安装
-    pip install -e .
+## 运行
 
+先配准。已有配准栈时直接执行下一组命令。
 
-------------------------------------------------------------
+```bash
+python main.py configs/local/coreg.parms --validate
+python main.py configs/local/coreg.parms
+```
 
-🚀 快速开始
----------
-编译得到 doris 的可执行文件，具体参考：
+配准完成后校验并运行干涉处理。
 
-    https://github.com/aprilab-dev/doris.git
+```bash
+python main.py configs/local/ifg.parms --validate
+python main.py configs/local/ifg.parms
+```
 
-向 teresa 配置 doris 可执行文件：
+默认结果在 `<work_dir>/workspace/pairs/`。查看 `pair_selection.csv` 核对选对结果，打开 `visualization/index.html` 浏览各步骤。每对的 `slave/geocoded/` 存放 GeoTIFF。
 
-    向 dorisProcessor 类， self._doris 函数中的 _DORIS 变量中，配置本地的 doris 可执行文件的路径
+[流程与续跑](WORKFLOW_SPLIT.md) · [后处理](templates/doris_postprocess.md) · [预览](teresa/visualization/README.md) · [贡献指南](how_to_contribute.md)
 
-通过导入配置文件运行：
-
-    python main.py templates/doris.parms
-
-通过 pyproject.toml 安装后，在终端使用运行：
-
-    teresa --parms_path templates/doris.parms
-
-------------------------------------------------------------
-
-⚙️ 配置文件 doris.params 参数说明
-----------
-
-    详见：/templates/README.md
-
-------------------------------------------------------------
-
-📁 项目结构
-----------
-
-    teresa/
-    ├── templates/        参数文件目录
-    ├── teresa/           配准逻辑实现
-        ├── coregistion/  配置逻辑所在
-        ├── dump/         不同的国产卫星数据导入模块
-        ├── processor/    实现配准各个步骤
-        ├── slcStack/     存放关于 slc 的相关数据
-        ├── utils/        工具函数
-        ├── cli.py        命令行功能相关
-    ├── setup.py          命令行功能相关
-    ├── main.py           主程序入口
-    └── README.md         项目说明文档
-
-------------------------------------------------------------
-
-🧪 得到的工作路径示例
-----------
-
-    workspace/
-    ├── yyyymmdd/     存放原 slc 数据 和 meta 文件软连接、配准后的数据、
-    ├── yyyymmdd/     以及中间生成的 log 文件
-    ├── dem/          存放 dem 相关的中文文件和结果
-    ├── dorisin/      存放依赖的 dorisin 文件
-    └── master/       存放主影像的软连接和相关数据
-
-------------------------------------------------------------
-
-👥 开发团队
-----------
-
-APRILab  
-Automated Phase Reconstruction and Interferometry Lab 
-西北工业大学 电子信息学院   
-联系邮箱：yuxiao.qin@nwpu.edu.cn  
-团队主页：[APRILab](https://github.com/aprilab-dev)
-
-------------------------------------------------------------
-
-📜 许可证
---------
-
-本项目采用 GNU 开源。详见 LICENSE 文件。
-
-------------------------------------------------------------
-
-🧭 贡献指南
----------
-
-欢迎任何形式的贡献，包括 issue、代码提交（PR）或文档补充。  
-
-------------------------------------------------------------
+[APRILab](https://github.com/aprilab-dev) · yuxiao.qin@nwpu.edu.cn · [GPL v3](LICENSE) · [地形模块来源](teresa/processor/terrain/SOURCES.md)

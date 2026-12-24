@@ -5,7 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "teresa"
 version = "0.1.0"
-dependencies = ["click"]
+dependencies = [
+    "click",
+    "numpy",
+    "scipy",
+    "rasterio",
+    "numba",
+    "psutil",
+    "PyYAML",
+    "h5py",
+    "affine",
+    "matplotlib",
+    "lxml",
+]
 
 [project.scripts]
-teresa = "teresa.cli:coregister"
+teresa = "teresa.cli:cli"

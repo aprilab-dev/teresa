@@ -1,0 +1,20 @@
+c Teresa DORIS wrapper for SNAPHU phase unwrapping
+SCREEN          info
+MEMORY          1000
+BEEP            error
+OVERWRITE
+BATCH ON
+PROCESS         UNWRAP
+LOGFILE         log.out
+M_RESFILE       ../master/master.res
+S_RESFILE       slave.res
+I_RESFILE       coreg.out
+UW_METHOD       SNAPHU
+UW_OUT_FILE     unwrapped_phase.raw
+UW_OUT_FORMAT   REAL4
+UW_SNAPHU_MODE  DEFO
+UW_SNAPHU_COH   coherence.raw
+UW_SNAPHU_LOG   snaphu.log
+UW_SNAPHU_INIT  MST
+UW_SNAPHU_VERBOSE OFF
+STOP

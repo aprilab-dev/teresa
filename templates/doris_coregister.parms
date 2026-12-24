@@ -1,0 +1,38 @@
+{
+    "processor": "doris",
+    "workflow": "coregister",
+    "doris_path": "/path/to/doris/Core",
+    "stack_parameters": {
+        "work_dir": "/path/to/project",
+        "data_dirs": "/path/to/project/slc",
+        "masterDate": "20250804"
+    },
+    "coarsecorr": {
+        "CC_METHOD": "magfft",
+        "CC_ACC": 8000,
+        "CC_NWIN": 21,
+        "CC_WINSIZE": "512 512",
+        "CC_INITOFF": "orbit"
+    },
+    "fine": {
+        "FC_METHOD": "oversample",
+        "FC_NWIN": 6000,
+        "FC_WINSIZE": "128 128",
+        "FC_ACC": "32 32",
+        "FC_INITOFF": "coarsecorr",
+        "FC_OSFACTOR": 32,
+        "FC_SHIFTAZI": "ON"
+    },
+    "coregpm": {
+        "CPM_THRESHOLD": 0.65,
+        "CPM_DEGREE": 3,
+        "CPM_WEIGHT": "quadratic",
+        "CPM_MAXITER": 8000
+    },
+    "resample": {
+        "RS_METHOD": "rc12p",
+        "RS_SHIFTAZI": "ON",
+        "RS_OUT_FILE": "slave_rsmp.raw",
+        "RS_OUT_FORMAT": "ci2"
+    }
+}

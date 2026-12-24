@@ -1,0 +1,16 @@
+c Teresa DORIS coherence step
+SCREEN          info
+MEMORY          1000
+BEEP            error
+OVERWRITE
+BATCH ON
+PROCESS         COHERENCE
+LOGFILE         log.out
+M_RESFILE       ../master/master.res
+S_RESFILE       slave.res
+I_RESFILE       coreg.out
+COH_METHOD      REFPHASE_ONLY
+COH_OUT_COH     coherence.raw
+COH_MULTILOOK   4 4
+COH_WINSIZE     5 5
+STOP
