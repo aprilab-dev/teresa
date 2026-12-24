@@ -1,90 +1,28 @@
-# Teresa Configuration Parameters Description
+# Key DORIS parameters
 
-This document provides a detailed explanation of the configuration file parameters in `Teresa`, helping users better understand and adjust the processing workflow.
+Use the JSON templates for [coregistration](doris_coregister.parms) and [interferometry](doris_interferometry.parms). The first four rows cover paths and dates.
 
----
+| Field or section | Purpose |
+|---|---|
+| `doris_path` | Absolute path to DORIS. `STACK_BUILDER_DORIS` overrides it |
+| `stack_parameters.work_dir` | Project directory containing `workspace` |
+| `stack_parameters.masterDate` | Reference date as `"YYYYMMDD"` |
+| `stack_parameters.data_dirs` | Source SLC directory for coregistration |
+| `coarsecorr` | Coarse method `CC_METHOD`, window count `CC_NWIN`, size `CC_WINSIZE` and offset `CC_INITOFF` |
+| `fine` | Fine window count `FC_NWIN`, size `FC_WINSIZE` and oversampling factor `FC_OSFACTOR` |
+| `coregpm` | Model degree `CPM_DEGREE`, correlation threshold `CPM_THRESHOLD`, weighting `CPM_WEIGHT` |
+| `resample` | Resampling method `RS_METHOD`, output `RS_OUT_FILE` and format `RS_OUT_FORMAT` |
+| `pair_grid` | `common` reuses the reference grid, `pair` uses individual master grids |
+| `pair_selection` | Maximum time gap `max_temporal_baseline_days` (60 days) and absolute mean perpendicular baseline `max_perp_baseline_m` (300 m) |
+| `interfero / subtrrefpha` | `INT_MULTILOOK` and `SRP_MULTILOOK` set looks at formation and flat-earth removal (1×1 and 8×8) |
+| `coherence` | Window `COH_WINSIZE` is 5×5. Looks `COH_MULTILOOK` are 8×8. Match the terrain-corrected grid |
+| `comprefdem / dem` | Check `CRD_IN_DEM`, format, shape, spacing, upper left coordinates and NoData in both sections |
+| `teresa_terrain` | `enabled` selects LT-1 amplitude matching. Disable for DORIS terrain correction |
+| `large_look` | Window `looks` 200×200, step `stride` 50×50, `coherence_threshold` 0.3 for background estimation only |
+| `filtphase` | Goldstein strength `PF_ALPHA`, block size `PF_BLOCKSIZE`, overlap `PF_OVERLAP` |
+| `unwrap` | Executable `snaphu_path` and minimum unwrapping coherence `coherence_mask.threshold` (0.3) |
+| `los / geotiff` | `los.output_file` stores displacement in metres. `geotiff.output_dir` holds geocoded products |
 
-## 📁 stack_parameters – Stack Parameters
+For legacy `doris.parms`, specify `--stage coregister` or `--stage interferometry`.
 
-| Parameter   | Description |
-|-------------|-------------|
-| work_dir    | Path to the working directory |
-| data_dirs   | Path(s) to the input SLC data (can be single or multiple paths) |
-| masterDate  | Master image date (format: YYYYMMDD). If left empty, the optimal master image will be automatically selected |
-
----
-
-## 🛰 coarsecorr – Coarse Coregistration Parameters
-
-| Parameter   | Description | Value |
-|-------------|-------------|-------|
-| CC_METHOD   | Method used for correlation calculation on amplitude images | `magfft`: FFT in frequency domain; `magspace`: direct computation in spatial domain |
-| CC_ACC      | Search range for master-slave offset. For `magfft`, it defaults to half the window size; for `magspace`, must be manually set | Format: `<lines> <pixels>`, e.g., `9 9` means search ±8 pixels |
-| CC_NWIN     | Number of windows used for offset correlation estimation | ≥ 5 recommended; more windows = stable, fewer = higher bias |
-| CC_WINSIZE  | Window size for correlation calculation | Format: `<lines> <pixels>` |
-| CC_INITOFF  | Initial offset for coarse coregistration | Format: `orbit` (use result from coarseorb step) or two numbers (manual offset) |
-
----
-
-## 🔍 fine – Fine Coregistration Parameters
-
-| Parameter   | Description | Value |
-|-------------|-------------|-------|
-| FC_METHOD   | Fine coregistration method | `magfft`: frequency domain (fast, padding changes patch size); `magspace`: spatial domain (stable patch size, slower); `oversample`: frequency domain + oversampling (best accuracy) |
-| FC_NWIN     | Number of correlation windows distributed over the image | More windows = better stability |
-| FC_WINSIZE  | Correlation window size (rows × columns) | Larger = stable but may smooth details; smaller = sensitive to noise |
-| FC_ACC      | Accuracy (in pixels, format: "azimuth range") | Suggested `8 8`. For FFT methods, must be power of 2 (4, 8, 16, 32). If coarse and fine offsets differ by >1, increase window size and accuracy |
-| FC_INITOFF  | Initial offset setting | `coarsecorr`: use result from coarsecorr step |
-| FC_OSFACTOR | Oversampling factor | Recommended 32 → improves precision to <0.1 pixels |
-| FC_SHIFTAZI | Correct azimuth shift | `ON` / `OFF` |
-
----
-
-## 🔄 coregpm – Polynomial Modeling for Fine Coregistration
-
-| Parameter    | Description | Value |
-|--------------|-------------|-------|
-| CPM_THRESHOLD| Correlation threshold for polynomial coefficient estimation | Depends on window size. Smaller windows → higher correlations → set a higher threshold. For 64×64 window, threshold `0.2` is good |
-| CPM_DEGREE   | Degree of the 2D polynomial | Suggested: 2 |
-| CPM_WEIGHT   | Weighting strategy for least-squares fitting based on correlation | `BAMLER`: default, most robust; `NONE`: equal weights; `LINEAR`: correlation value; `QUADRATIC`: correlation² |
-| CPM_MAXITER  | Maximum iterations | DORIS repeats fitting, removing outliers each iteration until stable or reaching limit |
-
----
-
-## 🎯 resample – Resampling Parameters
-
-| Parameter   | Description | Value |
-|-------------|-------------|-------|
-| RS_METHOD   | Interpolation kernel | `RECT`: nearest neighbor; `TRI`: linear; `CC4P/CC6P`: cubic convolution; `TS6P/TS8P/TS16P`: truncated sinc; `KNAB6/8/10/16`: Knab window; `RC6P/RC12P`: Raised Cosine (recommended) |
-| RS_SHIFTAZI | Correct azimuth shift | `ON`: align spectrum to Doppler center (recommended when Doppler is large); `OFF`: no alignment (use if Doppler ~0) |
-| RS_OUT_FILE | Output resampled file name (e.g., `slave_rsmp.raw`) |
-| RS_OUT_FORMAT| Output data format | `CR4`: complex float32; `CI2`: complex int16 (typical SLC format) |
-
----
-
-## 🌗 interfero – Interferogram Generation Parameters
-
-| Parameter     | Description | Value |
-|---------------|-------------|-------|
-| INT_OUT_CINT  | Output complex interferogram file | e.g., `interfero.raw` |
-| INT_MULTILOOK | Multilook factors ("azimuth range") | If no multilook required, set to `1 1` |
-
----
-
-## 🗺 dem – Digital Elevation Model Parameters
-
-| Parameter       | Description | Value |
-|-----------------|-------------|-------|
-| CRD_IN_DEM      | Input DEM file path |
-| CRD_IN_FORMAT   | DEM format | `r4`: float32 (e.g., SRTM); `r8`: float64 |
-| CRD_IN_SIZE     | DEM size ("rows columns") |
-| CRD_IN_DELTA    | DEM resolution ("lat_step lon_step") | e.g., SRTM = `0.000277777777778 0.000277777777778` |
-| CRD_IN_UL       | DEM upper-left corner ("lat lon") | Latitude -90~+90, Longitude -180~+180 |
-| CRD_IN_NODATA   | No-data marker value | Points with this value ignored |
-| CRD_OUT_FILE    | DEM output file (use `/dev/null` to skip) |
-| CRD_OUT_DEM_LP  | Output DEM in radar coordinates |
-
----
-
-✳️ More module parameters will be added in future versions.  
-✳️ See also the DORIS technical manual.  
+[Terrain](../TERESA_TERRAIN.md) · [Large-look](../LARGE_LOOK.md) · [Unwrapping mask](../COHERENCE_MASK.md)

@@ -27,6 +27,6 @@ I_RESFILE       coreg.out                       // parameter file
  comment ___product generation___
  c
 SRD_OUT_CINT cint.minrefdem.raw
-SRD_OFFSET 1 -2
+SRD_OFFSET 0 0
  c
 STOP

@@ -26,11 +26,11 @@ I_RESFILE       coreg.out                       // parameter file
  c
  comment ___product generation___
  c
-CRD_IN_DEM    /data/tests/junjun/coregTest/bc3/dem/srtm1_egm96_orthometric.dem
+CRD_IN_DEM     /path/to/project/dem/srtm1_egm96_orthometric.dem
 CRD_IN_FORMAT    r4
 CRD_IN_SIZE    7201 7201
 CRD_IN_DELTA    0.000277777777778 0.000277777777778
-CRD_IN_UL    35.0 108.0
+CRD_IN_UL      32.0 106.0
 CRD_IN_NODATA    -32768
 CRD_OUT_DEM_LP    dem_radar.raw
  c

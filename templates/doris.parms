@@ -1,74 +1,123 @@
-{   
-    "doris_path" :  "/home/junjun/software/doris/doris",
-    "stack_parameters" : {
-        "work_dir"    : "/data/test/junjun/minggeng/beijing",                             
-        "data_dirs"   : "/data/test/junjun/minggeng/beijing/beijing_point2_insar",      
-        "masterDate" : "20240108"                                         
+{
+    "doris_path": "/path/to/doris/Core",
+    "stack_parameters": {
+        "work_dir": "/path/to/project",
+        "data_dirs": "/path/to/project/slc",
+        "masterDate": "20250804"
     },
-    "coarsecorr" : {
-        "CC_METHOD"   : "magfft",        
-        "CC_ACC"      : 8000,                             
-        "CC_NWIN"     : 21,   
-        "CC_WINSIZE"  : "512 512",                              
-        "CC_INITOFF " : "orbit"          
+    "coarsecorr": {
+        "CC_METHOD": "magfft",
+        "CC_ACC": 8000,
+        "CC_NWIN": 21,
+        "CC_WINSIZE": "512 512",
+        "CC_INITOFF": "orbit"
     },
-    "fine" : {
-        "FC_METHOD"   : "oversample",
-        "FC_NWIN"     : 6000,                                 
-        "FC_WINSIZE"  : "128 128",        
-        "FC_ACC"      : "32 32",        
-        "FC_INITOFF"  : "coarsecorr",                                  
-        "FC_OSFACTOR" : 32,
-        "FC_SHIFTAZI" : "ON"    
+    "fine": {
+        "FC_METHOD": "oversample",
+        "FC_NWIN": 6000,
+        "FC_WINSIZE": "128 128",
+        "FC_ACC": "32 32",
+        "FC_INITOFF": "coarsecorr",
+        "FC_OSFACTOR": 32,
+        "FC_SHIFTAZI": "ON"
     },
-    "coregpm" : {
-        "CPM_THRESHOLD" : 0.65,      
-        "CPM_DEGREE"    : 3,                                
-        "CPM_WEIGHT"    : "quadratic",     
-        "CPM_MAXITER"   : 8000        
+    "coregpm": {
+        "CPM_THRESHOLD": 0.65,
+        "CPM_DEGREE": 3,
+        "CPM_WEIGHT": "quadratic",
+        "CPM_MAXITER": 8000
     },
-    "resample" : {
-        "RS_METHOD"     : "rc12p",          
-        "RS_SHIFTAZI"   : "ON",                                  
-        "RS_OUT_FILE"   : "slave_rsmp.raw",
-        "RS_OUT_FORMAT" : "ci2"          
+    "resample": {
+        "RS_METHOD": "rc12p",
+        "RS_SHIFTAZI": "ON",
+        "RS_OUT_FILE": "slave_rsmp.raw",
+        "RS_OUT_FORMAT": "ci2"
     },
-    "interfero" : {
-        "INT_OUT_CINT"   : "interfero.raw",       
-        "INT_MULTILOOK"  : "1 1"                                                              
+    "interfero": {
+        "INT_OUT_CINT": "interfero.raw",
+        "INT_MULTILOOK": "1 1"
     },
-    "comprefpha" : {
-        "FE_METHOD"   : "porbits",       
-        "FE_DEGREE"  : 5,
-        "FE_NPOINTS"  : 501
+    "comprefpha": {
+        "FE_METHOD": "porbits",
+        "FE_DEGREE": 5,
+        "FE_NPOINTS": 501
     },
-    "subtrrefpha" : {
-        "SRP_METHOD"   : "polynomial",       
-        "SRP_MULTILOOK"  : "4 4",
-        "SRP_DUMPREFPHA"  : "", 
-        "SRP_OUT_REFPHA"  : "./refpha.raw"                                                
+    "subtrrefpha": {
+        "SRP_METHOD": "polynomial",
+        "SRP_MULTILOOK": "8 8",
+        "SRP_DUMPREFPHA": "",
+        "SRP_OUT_REFPHA": "./refpha.raw"
     },
-    "comprefdem" : {
-        "CRD_IN_DEM"     : "/data/test/junjun/minggeng/beijing/dem/dem/beijing_dem.dem",       
-        "CRD_IN_FORMAT"  : "r4",                                  
-        "CRD_IN_SIZE"    : "7201 7201",        
-        "CRD_IN_DELTA"   : "0.0002777392028884877 0.00027770063871146905",    
-        "CRD_IN_UL"      : "40.99986113039856 116.00013885031936",                                  
-        "CRD_IN_NODATA"  : -32768, 
-        "CRD_OUT_DEM_LP" : "dem_radar.raw"                                                             
+    "comprefdem": {
+        "CRD_IN_DEM": "/path/to/project/dem/srtm1_egm96_orthometric.dem",
+        "CRD_IN_FORMAT": "r4",
+        "CRD_IN_SIZE": "7201 7201",
+        "CRD_IN_DELTA": "0.000277777777778 0.000277777777778",
+        "CRD_IN_UL": "32.0 106.0",
+        "CRD_IN_NODATA": -32768,
+        "CRD_OUT_DEM_LP": "dem_radar.raw"
     },
-    "subtrrefdem" : {
-        "SRD_OUT_CINT"   : "cint.minrefdem.raw",       
-        "SRD_OFFSET"  : "1 -2"                                                              
+    "subtrrefdem": {
+        "SRD_OUT_CINT": "cint.minrefdem.raw",
+        "SRD_OFFSET": "1 -2"
     },
-    "dem" : {
-        "CRD_IN_DEM"     : "/data/test/junjun/minggeng/beijing/dem/dem/beijing_dem.dem",       
-        "CRD_IN_FORMAT"  : "r4",                                  
-        "CRD_IN_SIZE"    : "7201 7201",        
-        "CRD_IN_DELTA"   : "0.0002777392028884877 0.000277777777778",    
-        "CRD_IN_UL"      : "40.99986113039856 116.00013885031936",                                  
-        "CRD_IN_NODATA"  : -32768,        
-        "CRD_OUT_FILE"   : "/dev/null",       
-        "CRD_OUT_DEM_LP" : "dem_radar.raw"                                  
+    "dem": {
+        "CRD_IN_DEM": "/path/to/project/dem/srtm1_egm96_orthometric.dem",
+        "CRD_IN_FORMAT": "r4",
+        "CRD_IN_SIZE": "7201 7201",
+        "CRD_IN_DELTA": "0.000277777777778 0.000277777777778",
+        "CRD_IN_UL": "32.0 106.0",
+        "CRD_IN_NODATA": -32768,
+        "CRD_OUT_FILE": "/dev/null",
+        "CRD_OUT_DEM_LP": "dem_radar.raw"
+    },
+    "postprocess": {
+        "enabled": true
+    },
+    "coherence": {
+        "enabled": true,
+        "COH_METHOD": "REFPHASE_ONLY",
+        "COH_OUT_COH": "coherence.raw",
+        "COH_MULTILOOK": "8 8",
+        "COH_WINSIZE": "5 5"
+    },
+    "filtphase": {
+        "enabled": true,
+        "PF_METHOD": "goldstein",
+        "PF_OUT_FILE": "filtered_interferogram.raw",
+        "PF_ALPHA": 0.5,
+        "PF_BLOCKSIZE": 32,
+        "PF_OVERLAP": 4,
+        "PF_KERNEL": "5 1 2 3 2 1"
+    },
+    "unwrap": {
+        "coherence_mask": {
+            "enabled": true,
+            "threshold": 0.3
+        },
+        "enabled": true,
+        "snaphu_path": "snaphu",
+        "UW_METHOD": "SNAPHU",
+        "UW_OUT_FILE": "unwrapped_phase.raw",
+        "UW_OUT_FORMAT": "REAL4",
+        "UW_SNAPHU_MODE": "DEFO",
+        "UW_SNAPHU_COH": "coherence.raw",
+        "UW_SNAPHU_LOG": "snaphu.log",
+        "UW_SNAPHU_INIT": "MST",
+        "UW_SNAPHU_VERBOSE": "OFF"
+    },
+    "los": {
+        "enabled": true,
+        "output_file": "los_displacement.raw",
+        "input_nodata": -999.0,
+        "nodata": -999.0
+    },
+    "geotiff": {
+        "enabled": true,
+        "output_dir": "geocoded",
+        "gcp_step": 32,
+        "pixel_size": null,
+        "resampling": "bilinear",
+        "nodata": -9999.0
     }
 }
